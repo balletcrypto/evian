@@ -21,6 +21,7 @@ async function openPage(page, route) {
     const u = r.url()
     if (!/^(file|data|blob):/.test(u)) requests.push(u)
   })
+  page.on('websocket', ws => requests.push(ws.url()))
   page.on('dialog', d => d.dismiss())
   await page.goto(INDEX + route)
   return { consoleErrors, requests }
@@ -131,7 +132,9 @@ for (const [name, route, selector] of [
 
 test('build/index.html external URLs are unchanged', () => {
   const html = fs.readFileSync(BUILD_HTML, 'utf8')
-  const urls = [...new Set(html.match(/https?:\/\/[^\s"'`)<>\\]+/g) || [])].sort()
+  // Template placeholders hold minified variable names; blank them so renames don't fail the check.
+  const found = (html.match(/https?:\/\/[^\s"'`)<>\\]+/g) || []).map(u => u.replace(/\$\{[^}]*\}/g, '${}'))
+  const urls = [...new Set(found)].sort()
   expect(snap(urls)).toMatchSnapshot('external-urls.json')
 })
 

@@ -11,7 +11,7 @@
   "http://www.w3.org/2000/svg",
   "http://www.w3.org/XML/1998/namespace",
   "https://balletcrypto.com",
-  "https://bithomp.com/explorer/${u}",
+  "https://bithomp.com/explorer/${}",
   "https://developers.ripple.com/accountset.html",
   "https://developers.ripple.com/rippled-server-states.html",
   "https://developers.ripple.com/transaction-formats.html",

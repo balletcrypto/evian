@@ -3,7 +3,7 @@
   "message": "Congratulations! Your cold storage has been successfully decrypted. Its public key, currencies, deposit addresses and private keys are listed below.",
   "outputs": [
     [
-      "Public Key (compressed, 66 characters [0-9A-F]):",
+      "Public Key (uncompressed, 130 characters [0-9A-F]):",
       "040d0bcd3375307b497a30c6c20f502c50429162163a40d39efeca26501b62553bf0b3e903403084b8ad8483c00a7161c849b1e0c8ed00d669a11b0f1d004866ad"
     ],
     [
@@ -11,19 +11,19 @@
       "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
     ],
     [
-      "Legacy Address Compressed",
+      "Legacy Address Uncompressed",
       "1NUiosBLAPUEK7D5j9WZmNtuzc44Cch8mS"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
-      "SegWit Address Compressed",
+      "SegWit Address Uncompressed",
       "bc1qawvvtgsa8zx2yf5swjn2xq906996q379a48dfr"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -63,7 +63,7 @@
       "DScpM87yToNWr7PgTjW8K94WsjnMUWrdEn"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "6K1JF1PotaVvgdjV7R9wdMXfvizvsX4Noxh1KQztFWL6kCKWTHR"
     ],
     [
@@ -71,7 +71,7 @@
       "Lghg55VAF3iHZuuEuHVs3PxgCpRLJGsurL"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "6uzhRBUPEEg17QCBRrKvo8KcQn5raCE8yTxwi7P29JT5dSuWKEs"
     ],
     [
@@ -87,7 +87,7 @@
       "1NUiosBLAPUEK7D5j9WZmNtuzc44Cch8mS"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -95,7 +95,7 @@
       "bitcoincash:qr4e33dzr5ugeg3xjp62dgcq4lg5hgz8c5kx37a9et"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -103,7 +103,7 @@
       "ecash:qr4e33dzr5ugeg3xjp62dgcq4lg5hgz8c50t94xllu"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -111,7 +111,7 @@
       "1NUiosBLAPUEK7D5j9WZmNtuzc44Cch8mS"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -119,7 +119,7 @@
       "GfKeDzWH9F5XPaWNf6AgC9EoumquFHVncx"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -135,7 +135,7 @@
       "XxAZe7qE86gpU3ofb2pncuahpwdkDjN8VZ"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "7rRYMg3H69cLtNTvp5huW77J3yKxmupf1MwxYJe7yedwSssh4rG"
     ],
     [
@@ -143,7 +143,7 @@
       "DScpM87yToNWr7PgTjW8K94WsjnMUWrdEn"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -183,7 +183,7 @@
       "Qi5hvAU3LrM3kFJ79Uq3tegYVrzmRhr6kK"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -191,7 +191,7 @@
       "RWkutP4cmDGoP7aHCKVgruE7ksWeo1PEmJ"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
@@ -207,7 +207,7 @@
       "t1fMKpCbU8iFpukFyfaKguBzqFGF92EXiBL"
     ],
     [
-      "Private Key WIF Compressed",
+      "Private Key WIF Uncompressed",
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ]
   ],

@@ -484,7 +484,6 @@ function App() {
           switch (item.currency) {
             case 'btc':
             case 'qtum':
-            case 'rvn':
             case 'dgb':
 			case 'qtc':
               outputPrivateKey = wif
@@ -524,6 +523,9 @@ function App() {
       }
     }, 0);
   }
+
+  const isUncompressedKey = publicKeyHex.length === 130
+  const keyLabel = label => isUncompressedKey ? label.replace('Compressed', 'Uncompressed') : label
 
   const outputComponent = (title, key) => {
     const inputRef = useRef()
@@ -847,7 +849,7 @@ function App() {
             <div className="columns ouput">
               <div className={`column is-5 ${isShowAddress ? '': 'hide'}`} >
                 <div className="currencyTitle">Cold Storage</div>
-                {outputComponent("Public Key (compressed, 66 characters [0-9A-F]):", publicKeyHex)}
+                {outputComponent(isUncompressedKey ? "Public Key (uncompressed, 130 characters [0-9A-F]):" : "Public Key (compressed, 66 characters [0-9A-F]):", publicKeyHex)}
               </div>
               <div className="column is-2"></div>
               <div className={`column is-5 ${isShowprivateKey ? '': 'hide'}`}>
@@ -862,7 +864,7 @@ function App() {
                     <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{index + 1}. {item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowAddress ? '': 'hide'}`}>
-                        {outputComponent(item.addressKey, item.addressInputValue)}
+                        {outputComponent(keyLabel(item.addressKey), item.addressInputValue)}
                       </div>
                     </div>
                   </div>
@@ -870,7 +872,7 @@ function App() {
                     <div className={`is-hidden-mobile currencyTitle ${isShowprivateKey ? '': 'hide'}`}>{item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowprivateKey ? '': 'hide'}`}>
-                        {outputComponent(item.WIFKey, item.privateKeyInputValue)}
+                        {outputComponent(keyLabel(item.WIFKey), item.privateKeyInputValue)}
                       </div>
                     </div>
                   </div>
