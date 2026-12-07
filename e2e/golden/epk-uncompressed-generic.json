@@ -19,12 +19,20 @@
       "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
-      "SegWit Address Uncompressed",
-      "bc1qawvvtgsa8zx2yf5swjn2xq906996q379a48dfr"
+      "Address",
+      "0xeF26134567Cb404e07D9b81bc4896bEBa2cD2c0e"
     ],
     [
-      "Private Key WIF Uncompressed",
-      "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
+      "Private Key (Hex)",
+      "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
+    ],
+    [
+      "Address",
+      "bnb1n0cr3qfwj4tfag970wax0pn83e3kx5y0ft2qzh"
+    ],
+    [
+      "Private Key (Hex)",
+      "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
     ],
     [
       "Address",
@@ -36,23 +44,7 @@
     ],
     [
       "Address",
-      "bnb1awvvtgsa8zx2yf5swjn2xq906996q379ftx2vq"
-    ],
-    [
-      "Private Key (Hex)",
-      "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
-    ],
-    [
-      "Address",
-      "0xeF26134567Cb404e07D9b81bc4896bEBa2cD2c0e"
-    ],
-    [
-      "Private Key (Hex)",
-      "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
-    ],
-    [
-      "Address",
-      "r475o1BLwP7NKfDnj9WZm4tuzchhUc63mS"
+      "rEDXWZbgpB3YU4dBpjyzmK7srhdbngYJ4B"
     ],
     [
       "Private Key (Hex)",
@@ -76,7 +68,7 @@
     ],
     [
       "Address",
-      "cosmos1awvvtgsa8zx2yf5swjn2xq906996q379t0exdw"
+      "cosmos1n0cr3qfwj4tfag970wax0pn83e3kx5y0t04vre"
     ],
     [
       "Private Key (Hex)",
@@ -169,14 +161,6 @@
     [
       "Private Key (Hex)",
       "731284cd60421fcbcc688c19a6f8287d4452b33d0de34b650cc3b3d1afbfc9f8"
-    ],
-    [
-      "Address",
-      "3DwmZHjSsJNzAMh5mBbkj26sdGn8rCBmUW"
-    ],
-    [
-      "Private Key (Hex)",
-      "5Jgxx3vrKpD8e2JKv2Xy1jYSTJXPNPn7CnZmzvMzRr8TwWt3njV"
     ],
     [
       "Address",

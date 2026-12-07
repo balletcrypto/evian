@@ -525,6 +525,9 @@ function App() {
   }
 
   const isUncompressedKey = publicKeyHex.length === 130
+  // SegWit (P2WPKH, P2SH-P2WPKH) outputs can only be spent with a compressed key.
+  const compressedOnlyAddressMethods = [getSegwitAddress, getQtcAddress]
+  const isHiddenRow = item => isUncompressedKey && compressedOnlyAddressMethods.includes(item.getAddressMethod)
   const keyLabel = label => isUncompressedKey ? label.replace('Compressed', 'Uncompressed') : label
 
   const outputComponent = (title, key) => {
@@ -859,9 +862,9 @@ function App() {
             </div>
             {outputAddressWIFList.map((item, index) =>
               <>
-                <div className="columns">
+                <div className={`columns ${isHiddenRow(item) ? 'is-hidden' : ''}`}>
                   <div className="column is-5">
-                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{index + 1}. {item.title}</div>
+                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{outputAddressWIFList.slice(0, index + 1).filter(i => !isHiddenRow(i)).length}. {item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowAddress ? '': 'hide'}`}>
                         {outputComponent(keyLabel(item.addressKey), item.addressInputValue)}
