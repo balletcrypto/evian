@@ -53,6 +53,8 @@ export default defineConfig({
     // old offline machines. The golden check parses the bundle as ES2017.
     target: ['es2017', 'chrome61', 'safari11', 'firefox60', 'edge79'],
     sourcemap: false,
+    // The single file has no modulepreload links; the polyfill would only add a dormant fetch().
+    modulePreload: { polyfill: false },
     assetsInlineLimit: 100000000,
     rolldownOptions: { transform: { inject: { setImmediate: ['timers', 'setImmediate'] } } },
   },

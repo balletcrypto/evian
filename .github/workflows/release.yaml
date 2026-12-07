@@ -24,9 +24,12 @@ jobs:
           cache: yarn
       - name: Install packages
         run: yarn install --frozen-lockfile
-      - name: Yarn build
+      - name: Unit tests
+        run: yarn test
+      - name: Build and golden browser check
         run: |
-          yarn build
+          yarn playwright install --with-deps chromium
+          yarn test:e2e
           zip --junk-paths artifact build/index.html
       - name: Create Release
         env:

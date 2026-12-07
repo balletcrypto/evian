@@ -27,7 +27,7 @@ yarn test --project cryptojs-lib
 # Run a single test file
 yarn test src/utils/cryptojs-lib/test/address_test.js
 
-# Golden browser check against build/index.html (run yarn build first)
+# Build, then golden browser check against build/index.html
 yarn test:e2e
 ```
 

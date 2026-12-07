@@ -37,5 +37,6 @@
   "https://ripple.com/build/known-amendments/#depositauth",
   "https://ripple.com/build/understanding-the-noripple-flag/",
   "https://tools.ietf.org/html/draft-thomas-crypto-conditions-02#section-8.1",
-  "https://www.bitaddress.org"
+  "https://www.bitaddress.org",
+  "wss://s2.ripple.com/"
 ]

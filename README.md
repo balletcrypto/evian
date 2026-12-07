@@ -28,7 +28,7 @@ After you build it you can open `build/index.html` to use it.
 
 ### Testing
 1. `yarn test` runs the unit tests (app and crypto library).
-1. `yarn test:e2e` checks `build/index.html` in a headless browser against recorded outputs (run `yarn build` first; `npx playwright install chromium` once).
+1. `yarn test:e2e` builds, then checks `build/index.html` in a headless browser against recorded outputs (`npx playwright install chromium` once).
 
 You can also download `index.html` in [balletcrypto.github.io](https://github.com/balletcrypto/balletcrypto.github.io)
 

@@ -36,7 +36,7 @@
     "start": "vite",
     "build": "vite build",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "vite build && playwright test"
   },
   "resolutions": {
     "elliptic": "^6.6.1",

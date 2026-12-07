@@ -130,10 +130,17 @@ for (const [name, route, selector] of [
   })
 }
 
+test('page starts without a native globalThis (Chrome 61-70, Firefox 60-64, Safari 11-12.0)', async ({ page }) => {
+  await page.addInitScript(() => { delete window.globalThis })
+  const guard = await openPage(page, '#/')
+  await page.locator('#root *').first().waitFor({ timeout: 10000 })
+  expect(guard.consoleErrors).toEqual([])
+})
+
 test('build/index.html external URLs are unchanged', () => {
   const html = fs.readFileSync(BUILD_HTML, 'utf8')
   // Template placeholders hold minified variable names; blank them so renames don't fail the check.
-  const found = (html.match(/https?:\/\/[^\s"'`)<>\\]+/g) || []).map(u => u.replace(/\$\{[^}]*\}/g, '${}'))
+  const found = (html.match(/(?:https?|wss?):\/\/[^\s"'`)<>\\]+/g) || []).map(u => u.replace(/\$\{[^}]*\}/g, '${}'))
   const urls = [...new Set(found)].sort()
   expect(snap(urls)).toMatchSnapshot('external-urls.json')
 })
