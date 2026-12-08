@@ -358,7 +358,7 @@ function App() {
       setAddressInputMethod: setQtcAddress,
       privateKeyInputValue: qtcPrivateKey,
       setPrivateKeyInputMethod: setQtcPrivateKey,
-      WIFKey: 'Private Key (Hex)',
+      WIFKey: 'Private Key WIF Compressed',
     },
     {
       currency: 'qtum',
