@@ -128,7 +128,10 @@ export default () => {
         const passphrase = getPassphrase()
         const { publicKeyHex, privateKeyHex, compressed } = decryptEpkVcode(epk, passphrase)
         // XRP signs with the compressed public key.
-        if (!compressed) throw new Error('uncompressed keys are not supported')
+        if (!compressed) {
+          alert("Uncompressed private keys are not supported.")
+          return
+        }
         const ethAddress = getEthAddress(publicKeyHex)
         const xrpAddress = getXRPAddress(publicKeyHex)
         setDecryptethAddress(ethAddress)

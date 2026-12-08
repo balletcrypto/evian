@@ -31,7 +31,7 @@ export default defineConfig({
     }),
     // The Node built-ins webpack 4 used to polyfill for the crypto libraries.
     nodePolyfills({
-      include: ['buffer', 'crypto', 'stream', 'events', 'util', 'assert', 'process', 'string_decoder', 'vm', 'timers'],
+      include: ['buffer', 'crypto', 'stream', 'events', 'util', 'assert', 'process', 'string_decoder', 'vm', 'timers', 'url'],
       globals: { Buffer: true, global: true, process: true },
     }),
     // Inline everything so build/index.html runs offline on its own.

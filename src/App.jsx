@@ -471,10 +471,6 @@ function App() {
     if (decryptButtonIsDISabled) {
       return
     }
-    if (!getPassphrase() || !epk) {
-      alert("Please input Passphrase or Private Key")
-      return
-    }
     setIsDecodeLoading(true)
     setTimeout(() => {
       try {
