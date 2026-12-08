@@ -19,6 +19,10 @@ const singleBuffer = {
   },
 }
 
+// scryptsy's async API calls the global setImmediate, which webpack 4 used to inject.
+// The dev pre-bundle and the production build must both get it.
+const injectSetImmediate = { setImmediate: ['timers', 'setImmediate'] }
+
 export default defineConfig({
   base: './',
   plugins: [
@@ -37,11 +41,10 @@ export default defineConfig({
     // Inline everything so build/index.html runs offline on its own.
     viteSingleFile(),
   ],
-  // scryptsy's async API calls the global setImmediate, which webpack 4 used to inject.
   optimizeDeps: {
     rolldownOptions: {
       plugins: [singleBuffer],
-      transform: { inject: { setImmediate: ['timers', 'setImmediate'] } },
+      transform: { inject: injectSetImmediate },
     },
   },
   server: {
@@ -56,7 +59,7 @@ export default defineConfig({
     // The single file has no modulepreload links; the polyfill would only add a dormant fetch().
     modulePreload: { polyfill: false },
     assetsInlineLimit: 100000000,
-    rolldownOptions: { transform: { inject: { setImmediate: ['timers', 'setImmediate'] } } },
+    rolldownOptions: { transform: { inject: injectSetImmediate } },
   },
   test: {
     projects: [

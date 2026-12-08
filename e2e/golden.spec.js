@@ -11,10 +11,18 @@ const VECTORS = require('./vectors')
 
 const BUILD_HTML = path.resolve(__dirname, '../build/index.html')
 const INDEX = 'file://' + BUILD_HTML
+const SCRYPT_TIMEOUT = 150000
+
+const readBuild = () => fs.readFileSync(BUILD_HTML, 'utf8')
+const byName = name => VECTORS.find(v => v.name === name)
+
+// The page must never touch the network, whatever the test does.
+let requests = []
+test.beforeEach(() => { requests = [] })
+test.afterEach(() => { expect(requests).toEqual([]) })
 
 async function openPage(page, route) {
   const consoleErrors = []
-  const requests = []
   page.on('console', m => { if (m.type() === 'error') consoleErrors.push(m.text()) })
   page.on('pageerror', e => consoleErrors.push(String(e)))
   page.on('request', r => {
@@ -64,6 +72,22 @@ function wifCompressionFlags(values) {
   return flags
 }
 
+const epkBox = page => page.getByPlaceholder(/BIP38 encrypted private key/)
+const decryptButton = page => page.locator('a.button', { hasText: /^Decrypt$/ })
+
+async function decrypt(page, code) {
+  await epkBox(page).fill(code)
+  await decryptButton(page).click()
+}
+
+async function verify(page, code) {
+  await page.getByPlaceholder(/BIP38 confirmation code/).fill(code)
+  await page.locator('a.button', { hasText: /^Verify$/ }).click()
+}
+
+// Every input and textarea, hidden ones included.
+const inputValues = page => page.evaluate(() => [...document.querySelectorAll('input, textarea')].map(el => el.value))
+
 function snap(obj) {
   return JSON.stringify(obj, null, 2) + '\n'
 }
@@ -72,14 +96,8 @@ for (const v of VECTORS) {
   test(`vector ${v.name}`, async ({ page }) => {
     const guard = await openPage(page, '#/')
     await enterPassphrase(page, v)
-    if (v.kind === 'epk') {
-      await page.getByPlaceholder(/BIP38 encrypted private key/).fill(v.code)
-      await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
-    } else {
-      await page.getByPlaceholder(/BIP38 confirmation code/).fill(v.code)
-      await page.locator('a.button', { hasText: /^Verify$/ }).click()
-    }
-    await page.locator('.display__success, .display__failed').first().waitFor({ timeout: 150000 })
+    await (v.kind === 'epk' ? decrypt : verify)(page, v.code)
+    await page.locator('.display__success, .display__failed').first().waitFor({ timeout: SCRYPT_TIMEOUT })
 
     const result = await page.evaluate(() => ({
       status: document.querySelector('.display__success') ? 'success' : 'failed',
@@ -99,26 +117,23 @@ for (const v of VECTORS) {
       expect(flags.length).toBeGreaterThan(5)
       expect(flags.filter(f => f !== v.wifCompressed)).toEqual([])
     }
-    expect(guard.requests).toEqual([])
     expect(snap({ ...result, consoleErrors: guard.consoleErrors })).toMatchSnapshot(`${v.name}.json`)
   })
 }
 
 // A Verify result that lands after a Decrypt must not leave card B's addresses beside card A's keys.
 test('a Decrypt click during a pending Verify cannot mix two cards', async ({ page }) => {
-  const cardA = VECTORS.find(v => v.name === 'epk-uncompressed-generic')
-  const cardB = VECTORS.find(v => v.name === 'cfrm-generic')
+  const cardA = byName('epk-uncompressed-generic')
+  const cardB = byName('cfrm-generic')
   const cardBPublicKey = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden/cfrm-generic.json'), 'utf8')).outputs[0][1]
-  const inputValues = () => page.evaluate(() => [...document.querySelectorAll('input, textarea')].map(el => el.value))
   await openPage(page, '#/')
   await enterPassphrase(page, cardB)
-  await page.getByPlaceholder(/BIP38 confirmation code/).fill(cardB.code)
-  await page.getByPlaceholder(/BIP38 encrypted private key/).fill(cardA.code)
-  await page.locator('a.button', { hasText: /^Verify$/ }).click()
+  await epkBox(page).fill(cardA.code)
+  await verify(page, cardB.code)
   await page.getByPlaceholder('Enter the cold storage passphrase').fill(cardA.passphrase)
-  await page.locator('a.button', { hasText: /^Decrypt$/ }).dispatchEvent('click')
-  await expect.poll(inputValues, { timeout: 150000 }).toContain(cardBPublicKey)
-  expect(await inputValues()).not.toContain(cardA.mustContain[0])
+  await decryptButton(page).dispatchEvent('click')
+  await expect.poll(() => inputValues(page), { timeout: SCRYPT_TIMEOUT }).toContain(cardBPublicKey)
+  expect(await inputValues(page)).not.toContain(cardA.mustContain[0])
   await expect(page.locator('.display__success')).toHaveCount(1)
 })
 
@@ -126,24 +141,19 @@ test('a Decrypt click during a pending Verify cannot mix two cards', async ({ pa
 test('a key encrypted with an empty passphrase decrypts', async ({ page }) => {
   await openPage(page, '#/')
   await page.locator('.switchbutton').click()
-  await page.getByPlaceholder(/BIP38 encrypted private key/).fill('6PYMgbeR5RwKHq3mkWMHv2yx9ziMnKqSdaHnD8FwBKJCBRHhbAmUZcJjBi')
-  await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
-  await page.locator('.display__success').waitFor({ timeout: 30000 })
-  const values = await page.evaluate(() => [...document.querySelectorAll('.outputComponent input')].map(el => el.value))
-  expect(values).toContain('11'.repeat(32))
+  await decrypt(page, '6PYMgbeR5RwKHq3mkWMHv2yx9ziMnKqSdaHnD8FwBKJCBRHhbAmUZcJjBi')
+  await page.locator('.display__success').waitFor({ timeout: SCRYPT_TIMEOUT })
+  expect(await inputValues(page)).toContain('11'.repeat(32))
 })
 
 // Hidden inputs count too: a key from an earlier decrypt must not stay anywhere in the page.
 test('private keys from an earlier decrypt are cleared by a later verify or failed decrypt', async ({ page }) => {
-  const byName = name => VECTORS.find(v => v.name === name)
   const cardA = byName('epk-compressed-ballet')
   let secrets = []
-  const inputValues = () => page.evaluate(() => [...document.querySelectorAll('input, textarea')].map(el => el.value))
   const decryptCardA = async () => {
     await enterPassphrase(page, cardA)
-    await page.getByPlaceholder(/BIP38 encrypted private key/).fill(cardA.code)
-    await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
-    await page.locator('.display__success').waitFor({ timeout: 150000 })
+    await decrypt(page, cardA.code)
+    await page.locator('.display__success').waitFor({ timeout: SCRYPT_TIMEOUT })
     // Every value in the private key column: the hex key and each coin's WIF.
     secrets = await page.evaluate(() => [...document.querySelectorAll('.outputComponent')]
       .filter(el => /Private Key/.test(el.querySelector('.outputTitle').textContent))
@@ -156,16 +166,15 @@ test('private keys from an earlier decrypt are cleared by a later verify or fail
   await decryptCardA()
   const cardB = byName('cfrm-ballet')
   await enterPassphrase(page, cardB)
-  await page.getByPlaceholder(/BIP38 confirmation code/).fill(cardB.code)
-  await page.locator('a.button', { hasText: /^Verify$/ }).click()
-  await expect.poll(inputValues, { timeout: 150000 }).toContain(cardB.mustContain[0])
-  for (const secret of secrets) expect(await inputValues()).not.toContain(secret)
+  await verify(page, cardB.code)
+  await expect.poll(() => inputValues(page), { timeout: SCRYPT_TIMEOUT }).toContain(cardB.mustContain[0])
+  for (const secret of secrets) expect(await inputValues(page)).not.toContain(secret)
 
   await decryptCardA()
   await enterPassphrase(page, byName('epk-wrong-passphrase'))
-  await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
-  await page.locator('.display__failed').waitFor({ timeout: 150000 })
-  for (const secret of secrets) expect(await inputValues()).not.toContain(secret)
+  await decryptButton(page).click()
+  await page.locator('.display__failed').waitFor({ timeout: SCRYPT_TIMEOUT })
+  for (const secret of secrets) expect(await inputValues(page)).not.toContain(secret)
 })
 
 test('intermediate code page generates a well-formed code offline', async ({ page }) => {
@@ -174,11 +183,10 @@ test('intermediate code page generates a well-formed code offline', async ({ pag
   await page.getByPlaceholder('Re-enter the passphrase').fill('golden-test-passphrase')
   await page.locator('a.button', { hasText: 'Generate Intermediate Code' }).click()
   const textarea = page.locator('.intermediateCode textarea')
-  await expect(textarea).toHaveValue(/^passphrase[1-9A-HJ-NP-Za-km-z]{62}$/, { timeout: 150000 })
+  await expect(textarea).toHaveValue(/^passphrase[1-9A-HJ-NP-Za-km-z]{62}$/, { timeout: SCRYPT_TIMEOUT })
   const code = await textarea.inputValue()
   expect(intermediateMatchesPassphrase(code, 'golden-test-passphrase')).toBe(true)
   expect(intermediateMatchesPassphrase(code, 'wrong-passphrase')).toBe(false)
-  expect(guard.requests).toEqual([])
   expect(snap({ consoleErrors: guard.consoleErrors })).toMatchSnapshot('intermediate.json')
 })
 
@@ -202,7 +210,7 @@ test('page starts without a native globalThis (Chrome 61-70, Firefox 60-64, Safa
 })
 
 test('build/index.html external URLs are unchanged', () => {
-  const html = fs.readFileSync(BUILD_HTML, 'utf8')
+  const html = readBuild()
   // Template placeholders hold minified variable names; blank them so renames don't fail the check.
   const found = (html.match(/(?:https?|wss?):\/\/[^\s"'`)<>\\]+/g) || []).map(u => u.replace(/\$\{[^}]*\}/g, '${}'))
   const urls = [...new Set(found)].sort()
@@ -210,7 +218,7 @@ test('build/index.html external URLs are unchanged', () => {
 })
 
 test('build/index.html is self-contained', () => {
-  const html = fs.readFileSync(BUILD_HTML, 'utf8')
+  const html = readBuild()
   expect(html).not.toContain('static/media')
   expect(html).not.toMatch(/<script[^>]+src=/)
   expect(html).not.toMatch(/<link[^>]+href="(?!data:)/)
@@ -220,7 +228,7 @@ test('build/index.html is self-contained', () => {
 
 test('build/index.html app script parses as ES2017 (module-script browsers)', () => {
   // Floor: browsers that run <script type="module"> — Chrome 61, Safari 11, Firefox 60.
-  const html = fs.readFileSync(BUILD_HTML, 'utf8')
+  const html = readBuild()
   const scripts = [...html.matchAll(/<script type="module"[^>]*>([\s\S]*?)<\/script>/g)].map(m => m[1])
   expect(scripts.length).toBe(1)
   expect(() => acorn.parse(scripts[0], { ecmaVersion: 2017, sourceType: 'module' })).not.toThrow()
@@ -228,6 +236,6 @@ test('build/index.html app script parses as ES2017 (module-script browsers)', ()
 
 test('build/index.html bundles exactly one Buffer implementation', () => {
   // Every copy of the buffer package sets Buffer.poolSize = 8192 once.
-  const html = fs.readFileSync(BUILD_HTML, 'utf8')
+  const html = readBuild()
   expect((html.match(/poolSize\s*=\s*8192/g) || []).length).toBe(1)
 })

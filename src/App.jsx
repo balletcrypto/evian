@@ -145,6 +145,7 @@ function App() {
       title: 'Bitcoin (BTC)',
       addressKey: 'SegWit Address Compressed',
       getAddressMethod: getSegwitAddress,
+      compressedOnly: true,
       addressInputValue: bitcoinSegwitAddress,
       setAddressInputMethod: setBitcoinSegwitAddress,
       privateKeyInputValue: bitcoinSegWitPrivateKeyWIF,
@@ -354,6 +355,7 @@ function App() {
       title: 'Qitcoin (QTC)',
       addressKey: 'Address',
       getAddressMethod: getQtcAddress,
+      compressedOnly: true,
       addressInputValue: qtcAddress,
       setAddressInputMethod: setQtcAddress,
       privateKeyInputValue: qtcPrivateKey,
@@ -424,8 +426,14 @@ function App() {
     }
     return balletPassphrase
   }
-  // Hiding the column is not enough: drop the previous card's keys from the page.
-  const clearPrivateKeys = () => {
+  const resetResults = () => {
+    setverifyConfirmationCodeSuccess(false)
+    setdecriptSuccess(false)
+    setIsShowAddress(false)
+    setIsShowprivateKey(false)
+    setIsDecryptFailed(false)
+    setIsVerifyConfirmationcodeFailed(false)
+    // Hiding the column is not enough: drop the previous card's keys from the page.
     setPrivateKeyHex('')
     outputAddressWIFList.forEach(item => item.setPrivateKeyInputMethod(''))
   }
@@ -434,13 +442,7 @@ function App() {
     if (verifyLoading || isDecodeLoading) {
       return
     }
-    setverifyConfirmationCodeSuccess(false)
-    setdecriptSuccess(false)
-    setIsShowAddress(false)
-    setIsShowprivateKey(false)
-    clearPrivateKeys()
-    setIsDecryptFailed(false)
-    setIsVerifyConfirmationcodeFailed(false)
+    resetResults()
     if (verifyButtonIsDisabled) {
       return
     }
@@ -468,13 +470,7 @@ function App() {
     if (verifyLoading || isDecodeLoading) {
       return
     }
-    setverifyConfirmationCodeSuccess(false)
-    setdecriptSuccess(false)
-    setIsShowAddress(false)
-    setIsShowprivateKey(false)
-    clearPrivateKeys()
-    setIsDecryptFailed(false)
-    setIsVerifyConfirmationcodeFailed(false)
+    resetResults()
     if (decryptButtonIsDISabled) {
       return
     }
@@ -536,9 +532,10 @@ function App() {
   }
 
   const isUncompressedKey = publicKeyHex.length === 130
-  // SegWit (P2WPKH, P2SH-P2WPKH) outputs can only be spent with a compressed key.
-  const compressedOnlyAddressMethods = [getSegwitAddress, getQtcAddress]
-  const isHiddenRow = item => isUncompressedKey && compressedOnlyAddressMethods.includes(item.getAddressMethod)
+  // compressedOnly rows are SegWit (P2WPKH, P2SH-P2WPKH) outputs, which only a compressed key can spend.
+  // They are hidden, not filtered out, because outputComponent uses hooks.
+  const isHiddenRow = item => isUncompressedKey && item.compressedOnly
+  const visibleRows = outputAddressWIFList.filter(item => !isHiddenRow(item))
   const keyLabel = label => isUncompressedKey ? label.replace('Compressed', 'Uncompressed') : label
 
   const outputComponent = (title, key) => {
@@ -875,7 +872,7 @@ function App() {
               <>
                 <div className={`columns ${isHiddenRow(item) ? 'is-hidden' : ''}`}>
                   <div className="column is-5">
-                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{outputAddressWIFList.slice(0, index + 1).filter(i => !isHiddenRow(i)).length}. {item.title}</div>
+                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{visibleRows.indexOf(item) + 1}. {item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowAddress ? '': 'hide'}`}>
                         {outputComponent(keyLabel(item.addressKey), item.addressInputValue)}
