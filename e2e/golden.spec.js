@@ -104,6 +104,24 @@ for (const v of VECTORS) {
   })
 }
 
+// A Verify result that lands after a Decrypt must not leave card B's addresses beside card A's keys.
+test('a Decrypt click during a pending Verify cannot mix two cards', async ({ page }) => {
+  const cardA = VECTORS.find(v => v.name === 'epk-uncompressed-generic')
+  const cardB = VECTORS.find(v => v.name === 'cfrm-generic')
+  const cardBPublicKey = JSON.parse(fs.readFileSync(path.join(__dirname, 'golden/cfrm-generic.json'), 'utf8')).outputs[0][1]
+  const inputValues = () => page.evaluate(() => [...document.querySelectorAll('input, textarea')].map(el => el.value))
+  await openPage(page, '#/')
+  await enterPassphrase(page, cardB)
+  await page.getByPlaceholder(/BIP38 confirmation code/).fill(cardB.code)
+  await page.getByPlaceholder(/BIP38 encrypted private key/).fill(cardA.code)
+  await page.locator('a.button', { hasText: /^Verify$/ }).click()
+  await page.getByPlaceholder('Enter the cold storage passphrase').fill(cardA.passphrase)
+  await page.locator('a.button', { hasText: /^Decrypt$/ }).dispatchEvent('click')
+  await expect.poll(inputValues, { timeout: 150000 }).toContain(cardBPublicKey)
+  expect(await inputValues()).not.toContain(cardA.mustContain[0])
+  await expect(page.locator('.display__success')).toHaveCount(1)
+})
+
 // BIP38 allows an empty passphrase. Key 0x11 * 32, encrypted with '' by the bip38 package.
 test('a key encrypted with an empty passphrase decrypts', async ({ page }) => {
   await openPage(page, '#/')

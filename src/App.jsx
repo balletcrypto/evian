@@ -430,6 +430,10 @@ function App() {
     outputAddressWIFList.forEach(item => item.setPrivateKeyInputMethod(''))
   }
   const verifyConfirmationCode = async () => {
+    // One operation at a time: a result that lands late must not be mixed with another card's.
+    if (verifyLoading || isDecodeLoading) {
+      return
+    }
     setverifyConfirmationCodeSuccess(false)
     setdecriptSuccess(false)
     setIsShowAddress(false)
@@ -461,6 +465,9 @@ function App() {
     }
   }
   const decodePrivateKey = () => {
+    if (verifyLoading || isDecodeLoading) {
+      return
+    }
     setverifyConfirmationCodeSuccess(false)
     setdecriptSuccess(false)
     setIsShowAddress(false)
@@ -779,7 +786,7 @@ function App() {
             <a
               className={`button is-warning ${verifyLoading ? 'is-loading' : ''}`}
               onClick={verifyConfirmationCode}
-              disabled={verifyButtonIsDisabled}
+              disabled={verifyButtonIsDisabled || isDecodeLoading}
             >Verify</a>
           </div>
           <div className="column is-2 is-hidden-touch">
@@ -804,7 +811,7 @@ function App() {
               <a
                 className={`button is-warning ${isDecodeLoading ? 'is-loading' : ''}`}
                 onClick={decodePrivateKey}
-                disabled={decryptButtonIsDISabled}
+                disabled={decryptButtonIsDISabled || verifyLoading}
               >Decrypt</a>
               <span className="readQrcodeButton" onClick={() => setIsShowreadQrcode(!isShowreadQrcode)}>
                 {isShowreadQrcode ? (
