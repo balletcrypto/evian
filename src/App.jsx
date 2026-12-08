@@ -1,15 +1,15 @@
 import React, { useState, useRef } from 'react';
 import './App.scss';
-import { ReactComponent as CopyIcon } from './image/bit38_decode_copy.svg'
-import { ReactComponent as QrcodeIcon } from './image/bit38_decode_address.svg'
-import { ReactComponent as ScanQrcodeIcon } from './image/bit38_decode_scan.svg'
-import { ReactComponent as EmptyIcon } from './image/org_empty.svg'
-import { ReactComponent as SuccessIcon } from './image/org_correct.svg'
-import { ReactComponent as FailedIcon } from './image/org_error.svg'
+import CopyIcon from './image/bit38_decode_copy.svg?react'
+import QrcodeIcon from './image/bit38_decode_address.svg?react'
+import ScanQrcodeIcon from './image/bit38_decode_scan.svg?react'
+import EmptyIcon from './image/org_empty.svg?react'
+import SuccessIcon from './image/org_correct.svg?react'
+import FailedIcon from './image/org_error.svg?react'
 import { Link } from "react-router-dom";
 import { validateConfirmation } from './utils/cryptojs-lib/src/confirmation'
 import Warning from './component/warning'
-import { ReactComponent as NoteIcon } from './image/tag.svg'
+import NoteIcon from './image/tag.svg?react'
 import {
   getBitcoinAddress,
   getBitcoinCashAddress,
@@ -43,8 +43,8 @@ import {
 import CopyToClipboard from 'react-clipboard.js';
 import QRcode from 'qrcode.react'
 import QrReader from 'react-qr-reader'
-import { ReactComponent as ShowIcon } from './image/show.svg'
-import { ReactComponent as HideIcon } from './image/hide.svg'
+import ShowIcon from './image/show.svg?react'
+import HideIcon from './image/hide.svg?react'
 
 function App() {
   const [balletPassphrase, setBalletPassphrase] = useState('')
@@ -145,6 +145,7 @@ function App() {
       title: 'Bitcoin (BTC)',
       addressKey: 'SegWit Address Compressed',
       getAddressMethod: getSegwitAddress,
+      compressedOnly: true,
       addressInputValue: bitcoinSegwitAddress,
       setAddressInputMethod: setBitcoinSegwitAddress,
       privateKeyInputValue: bitcoinSegWitPrivateKeyWIF,
@@ -354,11 +355,12 @@ function App() {
       title: 'Qitcoin (QTC)',
       addressKey: 'Address',
       getAddressMethod: getQtcAddress,
+      compressedOnly: true,
       addressInputValue: qtcAddress,
       setAddressInputMethod: setQtcAddress,
       privateKeyInputValue: qtcPrivateKey,
       setPrivateKeyInputMethod: setQtcPrivateKey,
-      WIFKey: 'Private Key (Hex)',
+      WIFKey: 'Private Key WIF Compressed',
     },
     {
       currency: 'qtum',
@@ -424,13 +426,23 @@ function App() {
     }
     return balletPassphrase
   }
-  const verifyConfirmationCode = async () => {
+  const resetResults = () => {
     setverifyConfirmationCodeSuccess(false)
     setdecriptSuccess(false)
     setIsShowAddress(false)
     setIsShowprivateKey(false)
     setIsDecryptFailed(false)
     setIsVerifyConfirmationcodeFailed(false)
+    // Hiding the column is not enough: drop the previous card's keys from the page.
+    setPrivateKeyHex('')
+    outputAddressWIFList.forEach(item => item.setPrivateKeyInputMethod(''))
+  }
+  const verifyConfirmationCode = async () => {
+    // One operation at a time: a result that lands late must not be mixed with another card's.
+    if (verifyLoading || isDecodeLoading) {
+      return
+    }
+    resetResults()
     if (verifyButtonIsDisabled) {
       return
     }
@@ -455,22 +467,17 @@ function App() {
     }
   }
   const decodePrivateKey = () => {
-    setverifyConfirmationCodeSuccess(false)
-    setdecriptSuccess(false)
-    setIsShowAddress(false)
-    setIsShowprivateKey(false)
-    setIsDecryptFailed(false)
-    setIsVerifyConfirmationcodeFailed(false)
-    if (decryptButtonIsDISabled) {
+    if (verifyLoading || isDecodeLoading) {
       return
     }
-    if (!getPassphrase() || !epk) {
-      alert("Please input Passphrase or Private Key")
+    resetResults()
+    if (decryptButtonIsDISabled) {
+      return
     }
     setIsDecodeLoading(true)
     setTimeout(() => {
       try {
-        const { publicKeyHex, privateKeyHex, wif, unCompressedPublicKeyHex } = decryptEpkVcode(epk, getPassphrase())
+        const { publicKeyHex, privateKeyHex, wif, unCompressedPublicKeyHex, compressed } = decryptEpkVcode(epk, getPassphrase())
         setUnCompressedPublicKeyHex(unCompressedPublicKeyHex)
         setIsDecodeLoading(false)
         setPublicKeyHex(publicKeyHex)
@@ -484,7 +491,6 @@ function App() {
           switch (item.currency) {
             case 'btc':
             case 'qtum':
-            case 'rvn':
             case 'dgb':
 			case 'qtc':
               outputPrivateKey = wif
@@ -497,19 +503,19 @@ function App() {
               outputPrivateKey = privateKeyHex
               break;
             case 'dash':
-              outputPrivateKey = getDashwif(privateKeyHex)
+              outputPrivateKey = getDashwif(privateKeyHex, compressed)
               break;
             case 'doge':
-              outputPrivateKey = getDogewif(privateKeyHex)
+              outputPrivateKey = getDogewif(privateKeyHex, compressed)
               break;
             case 'ltc':
-              outputPrivateKey = getLitecoinWif(privateKeyHex)
+              outputPrivateKey = getLitecoinWif(privateKeyHex, compressed)
               break;
             case 'rvn':
-              outputPrivateKey = getRvnWif(privateKeyHex)
+              outputPrivateKey = getRvnWif(privateKeyHex, compressed)
               break;
             case 'zec':
-              outputPrivateKey = getZecwif(privateKeyHex)
+              outputPrivateKey = getZecwif(privateKeyHex, compressed)
               break;
             default:
               outputPrivateKey = privateKeyHex
@@ -524,6 +530,13 @@ function App() {
       }
     }, 0);
   }
+
+  const isUncompressedKey = publicKeyHex.length === 130
+  // compressedOnly rows are SegWit (P2WPKH, P2SH-P2WPKH) outputs, which only a compressed key can spend.
+  // They are hidden, not filtered out, because outputComponent uses hooks.
+  const isHiddenRow = item => isUncompressedKey && item.compressedOnly
+  const visibleRows = outputAddressWIFList.filter(item => !isHiddenRow(item))
+  const keyLabel = label => isUncompressedKey ? label.replace('Compressed', 'Uncompressed') : label
 
   const outputComponent = (title, key) => {
     const inputRef = useRef()
@@ -770,7 +783,7 @@ function App() {
             <a
               className={`button is-warning ${verifyLoading ? 'is-loading' : ''}`}
               onClick={verifyConfirmationCode}
-              disabled={verifyButtonIsDisabled}
+              disabled={verifyButtonIsDisabled || isDecodeLoading}
             >Verify</a>
           </div>
           <div className="column is-2 is-hidden-touch">
@@ -795,7 +808,7 @@ function App() {
               <a
                 className={`button is-warning ${isDecodeLoading ? 'is-loading' : ''}`}
                 onClick={decodePrivateKey}
-                disabled={decryptButtonIsDISabled}
+                disabled={decryptButtonIsDISabled || verifyLoading}
               >Decrypt</a>
               <span className="readQrcodeButton" onClick={() => setIsShowreadQrcode(!isShowreadQrcode)}>
                 {isShowreadQrcode ? (
@@ -847,7 +860,7 @@ function App() {
             <div className="columns ouput">
               <div className={`column is-5 ${isShowAddress ? '': 'hide'}`} >
                 <div className="currencyTitle">Cold Storage</div>
-                {outputComponent("Public Key (compressed, 66 characters [0-9A-F]):", publicKeyHex)}
+                {outputComponent(isUncompressedKey ? "Public Key (uncompressed, 130 characters [0-9A-F]):" : "Public Key (compressed, 66 characters [0-9A-F]):", publicKeyHex)}
               </div>
               <div className="column is-2"></div>
               <div className={`column is-5 ${isShowprivateKey ? '': 'hide'}`}>
@@ -857,12 +870,12 @@ function App() {
             </div>
             {outputAddressWIFList.map((item, index) =>
               <>
-                <div className="columns">
+                <div className={`columns ${isHiddenRow(item) ? 'is-hidden' : ''}`}>
                   <div className="column is-5">
-                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{index + 1}. {item.title}</div>
+                    <div className={`currencyTitle ${isShowAddress ? '': 'hide'}`}>{visibleRows.indexOf(item) + 1}. {item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowAddress ? '': 'hide'}`}>
-                        {outputComponent(item.addressKey, item.addressInputValue)}
+                        {outputComponent(keyLabel(item.addressKey), item.addressInputValue)}
                       </div>
                     </div>
                   </div>
@@ -870,7 +883,7 @@ function App() {
                     <div className={`is-hidden-mobile currencyTitle ${isShowprivateKey ? '': 'hide'}`}>{item.title}</div>
                     <div className="columns">
                       <div className={`column ${isShowprivateKey ? '': 'hide'}`}>
-                        {outputComponent(item.WIFKey, item.privateKeyInputValue)}
+                        {outputComponent(keyLabel(item.WIFKey), item.privateKeyInputValue)}
                       </div>
                     </div>
                   </div>
