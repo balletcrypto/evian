@@ -424,11 +424,17 @@ function App() {
     }
     return balletPassphrase
   }
+  // Hiding the column is not enough: drop the previous card's keys from the page.
+  const clearPrivateKeys = () => {
+    setPrivateKeyHex('')
+    outputAddressWIFList.forEach(item => item.setPrivateKeyInputMethod(''))
+  }
   const verifyConfirmationCode = async () => {
     setverifyConfirmationCodeSuccess(false)
     setdecriptSuccess(false)
     setIsShowAddress(false)
     setIsShowprivateKey(false)
+    clearPrivateKeys()
     setIsDecryptFailed(false)
     setIsVerifyConfirmationcodeFailed(false)
     if (verifyButtonIsDisabled) {
@@ -459,6 +465,7 @@ function App() {
     setdecriptSuccess(false)
     setIsShowAddress(false)
     setIsShowprivateKey(false)
+    clearPrivateKeys()
     setIsDecryptFailed(false)
     setIsVerifyConfirmationcodeFailed(false)
     if (decryptButtonIsDISabled) {
@@ -466,6 +473,7 @@ function App() {
     }
     if (!getPassphrase() || !epk) {
       alert("Please input Passphrase or Private Key")
+      return
     }
     setIsDecodeLoading(true)
     setTimeout(() => {

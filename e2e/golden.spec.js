@@ -104,6 +104,36 @@ for (const v of VECTORS) {
   })
 }
 
+// Hidden inputs count too: a key from an earlier decrypt must not stay anywhere in the page.
+test('private keys from an earlier decrypt are cleared by a later verify or failed decrypt', async ({ page }) => {
+  const byName = name => VECTORS.find(v => v.name === name)
+  const cardA = byName('epk-compressed-ballet')
+  const secrets = cardA.mustContain.slice(1)
+  const inputValues = () => page.evaluate(() => [...document.querySelectorAll('input, textarea')].map(el => el.value))
+  const decryptCardA = async () => {
+    await enterPassphrase(page, cardA)
+    await page.getByPlaceholder(/BIP38 encrypted private key/).fill(cardA.code)
+    await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
+    await page.locator('.display__success').waitFor({ timeout: 150000 })
+    for (const secret of secrets) expect(await inputValues()).toContain(secret)
+  }
+  await openPage(page, '#/')
+
+  await decryptCardA()
+  const cardB = byName('cfrm-ballet')
+  await enterPassphrase(page, cardB)
+  await page.getByPlaceholder(/BIP38 confirmation code/).fill(cardB.code)
+  await page.locator('a.button', { hasText: /^Verify$/ }).click()
+  await expect.poll(inputValues, { timeout: 150000 }).toContain(cardB.mustContain[0])
+  for (const secret of secrets) expect(await inputValues()).not.toContain(secret)
+
+  await decryptCardA()
+  await enterPassphrase(page, byName('epk-wrong-passphrase'))
+  await page.locator('a.button', { hasText: /^Decrypt$/ }).click()
+  await page.locator('.display__failed').waitFor({ timeout: 150000 })
+  for (const secret of secrets) expect(await inputValues()).not.toContain(secret)
+})
+
 test('intermediate code page generates a well-formed code offline', async ({ page }) => {
   const guard = await openPage(page, '#/bip38-intermediate-code')
   await page.getByPlaceholder('Please enter the passphrase').fill('golden-test-passphrase')
